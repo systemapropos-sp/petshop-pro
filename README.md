@@ -1,73 +1,111 @@
-# React + TypeScript + Vite
+# PetShop Pro
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Tienda de mascotas fullstack con catálogo, carrito, checkout, panel de administración y tracking de pedidos. Construida con React, Vite, Tailwind CSS, shadcn/ui y Supabase.
 
-Currently, two official plugins are available:
+## Características
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Catálogo de productos con fotos, precios y categorías
+- Carrito de compras funcional (agregar, quitar, cambiar cantidad)
+- Checkout que guarda pedidos en Supabase
+- Panel de administración para gestionar productos y pedidos
+- Tracking de pedidos para clientes
+- Autenticación con Supabase Auth
+- PWA instalable en móvil
+- Funciona offline (cache básico)
+- 100% responsive
+- Demo data precargada
 
-## React Compiler
+## Tecnologías
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- Supabase (Auth + Database)
+- Zustand (estado global)
+- React Router v7
 
-## Expanding the ESLint configuration
+## Configuración
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. Clona el repositorio:
+```bash
+git clone https://github.com/tu-usuario/petshop-pro.git
+cd petshop-pro
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+2. Instala dependencias:
+```bash
+npm install
 ```
+
+3. Copia el archivo de variables de entorno:
+```bash
+cp .env.example .env
+```
+
+4. Configura tu proyecto Supabase:
+- Crea un proyecto en [supabase.com](https://supabase.com)
+- Ve a Settings > API y copia la URL y anon key
+- Pega estos valores en tu archivo `.env`:
+```
+VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
+VITE_SUPABASE_ANON_KEY=tu-anon-key
+```
+
+5. Ejecuta las migraciones SQL en Supabase SQL Editor:
+- Abre `supabase/migrations/001_initial_schema.sql` y ejecútalo
+- Abre `supabase/migrations/002_seed_demo.sql` y ejecútalo (opcional)
+
+6. Configura Auth en Supabase:
+- Ve a Authentication > Settings
+- Habilita Email provider
+- En URL Configuration, configura el Site URL y Redirect URLs
+
+7. Para crear un admin, registra un usuario y actualiza su rol en la tabla `profiles`:
+```sql
+UPDATE profiles SET role = 'admin' WHERE email = 'tu-email@ejemplo.com';
+```
+
+## Desarrollo
+
+```bash
+npm run dev
+```
+
+La app estará disponible en `http://localhost:3000`
+
+## Build
+
+```bash
+npm run build
+```
+
+## Demo
+
+Puedes usar el botón "Ver Demo" en la página de login para acceder al catálogo sin crear cuenta.
+
+## Estructura del Proyecto
+
+```
+src/
+  components/
+    ui/           # shadcn/ui components
+    layout/       # AdminLayout, PublicLayout
+    admin/        # Dashboard, ProductsTable, OrdersTable, etc.
+    public/       # Catalog, ProductCard, Checkout, etc.
+    shared/       # Navbar, Footer, QRGenerator
+  hooks/          # useAuth, useProducts, useOrders
+  stores/         # cartStore (Zustand)
+  lib/            # supabase client
+  types/          # TypeScript types
+  pages/          # Login, AdminDashboard, PublicCatalog, TrackOrder
+public/
+  icons/          # PWA icons
+  products/       # Product images
+  manifest.json   # PWA manifest
+  service-worker.js
+```
+
+## Licencia
+
+MIT
