@@ -1,19 +1,30 @@
 import { useOrders } from '@/hooks/useOrders';
 import { useProducts } from '@/hooks/useProducts';
+import { useCustomers } from '@/hooks/useCustomers';
+import { useEmployees } from '@/hooks/useEmployees';
+import { usePurchases } from '@/hooks/useInventory';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { DollarSign, Package, ShoppingBag, Users } from 'lucide-react';
+import { DollarSign, Package, ShoppingBag, Users, Briefcase, Truck, CreditCard, AlertTriangle } from 'lucide-react';
 
 export function Dashboard() {
   const { orders } = useOrders();
   const { products } = useProducts();
+  const { customers, loans } = useCustomers();
+  const { employees } = useEmployees();
+  const { purchases } = usePurchases();
 
   const totalSales = orders.reduce((sum, o) => sum + o.total, 0);
   const totalOrders = orders.length;
   const totalProducts = products.length;
   const pendingOrders = orders.filter((o) => o.status === 'pending').length;
+  const lowStock = products.filter(p => p.stock < 15).length;
+  const activeCustomers = customers.filter(c => c.status === 'active').length;
+  const activeLoans = loans.filter(l => l.status === 'active').length;
+  const totalPurchases = purchases.reduce((s, p) => s + p.total, 0);
 
   return (
     <div className="space-y-6">
+      {/* Métricas principales */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -31,6 +42,7 @@ export function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalOrders}</div>
+            <div className="text-xs text-yellow-600 mt-1">{pendingOrders} pendientes</div>
           </CardContent>
         </Card>
         <Card>
@@ -40,19 +52,63 @@ export function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalProducts}</div>
+            <div className="text-xs text-red-500 mt-1">{lowStock} con stock bajo</div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Pendientes</CardTitle>
-            <Users className="h-4 w-4 text-yellow-600" />
+            <CardTitle className="text-sm font-medium">Clientes Activos</CardTitle>
+            <Users className="h-4 w-4 text-teal-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{pendingOrders}</div>
+            <div className="text-2xl font-bold">{activeCustomers}</div>
           </CardContent>
         </Card>
       </div>
 
+      {/* Segunda fila métricas */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Empleados</CardTitle>
+            <Briefcase className="h-4 w-4 text-indigo-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{employees.length}</div>
+            <div className="text-xs text-gray-500 mt-1">{employees.filter(e => e.status === 'active').length} activos</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Compras a Proveedores</CardTitle>
+            <Truck className="h-4 w-4 text-orange-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">${totalPurchases.toFixed(2)}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Préstamos Activos</CardTitle>
+            <CreditCard className="h-4 w-4 text-pink-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{activeLoans}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Alertas Stock</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-red-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{lowStock}</div>
+            <div className="text-xs text-red-500 mt-1">Reordenar pronto</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Últimos pedidos */}
       <Card>
         <CardHeader>
           <CardTitle>Últimos Pedidos</CardTitle>
