@@ -1,21 +1,30 @@
-import { ProductCard } from './ProductCard';
-import { useProducts } from '@/hooks/useProducts';
 import { useState } from 'react';
+import { ProductCard } from './ProductCard';
 import { Input } from '@/components/ui/input';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+const DEMO_PRODUCTS = [
+  { id: 'demo-1', name: 'Alimento Premium Perros', description: 'Alimento balanceado de alta calidad para perros adultos.', price: 24.99, category: 'Perros', image: './products/dog-food.jpg', stock: 50 },
+  { id: 'demo-2', name: 'Alimento Premium Gatos', description: 'Alimento super premium para gatos de todas las edades.', price: 19.99, category: 'Gatos', image: './products/cat-food.jpg', stock: 40 },
+  { id: 'demo-3', name: 'Hueso de Goma', description: 'Juguete masticable de goma natural.', price: 8.99, category: 'Perros', image: './products/dog-toy.jpg', stock: 30 },
+  { id: 'demo-4', name: 'Varita con Plumas', description: 'Juguete interactivo para gatos.', price: 5.99, category: 'Gatos', image: './products/cat-toy.jpg', stock: 60 },
+  { id: 'demo-5', name: 'Cama Cozy', description: 'Cama redonda ultra suave para mascotas pequenas.', price: 34.99, category: 'Accesorios', image: './products/pet-bed.jpg', stock: 20 },
+  { id: 'demo-6', name: 'Kit de Aseo', description: 'Set de cepillo y shampoo para mascotas.', price: 15.99, category: 'Aseo', image: './products/grooming-kit.jpg', stock: 25 },
+  { id: 'demo-7', name: 'Pecera Completa', description: 'Pecera con filtro e iluminacion LED.', price: 89.99, category: 'Peces', image: './products/fish-tank.jpg', stock: 10 },
+  { id: 'demo-8', name: 'Jaula para Aves', description: 'Jaula espaciosa de metal.', price: 45.99, category: 'Aves', image: './products/bird-cage.jpg', stock: 15 },
+  { id: 'demo-9', name: 'Collar y Correa', description: 'Collar ajustable con correa resistente.', price: 12.99, category: 'Accesorios', image: './products/leash-collar.jpg', stock: 35 },
+  { id: 'demo-10', name: 'Alimento Peces', description: 'Escamas nutritivas para peces tropicales.', price: 6.99, category: 'Peces', image: './products/fish-food.jpg', stock: 45 },
+];
+
 const CATEGORIES = ['Todos', 'Perros', 'Gatos', 'Peces', 'Aves', 'Accesorios', 'Aseo'];
 
 export function Catalog() {
-  const { products, loading } = useProducts();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Todos');
 
-  const filtered = products.filter((p) => {
-    const matchesSearch =
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.description.toLowerCase().includes(search.toLowerCase());
+  const filtered = DEMO_PRODUCTS.filter((p) => {
+    const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = category === 'Todos' || p.category === category;
     return matchesSearch && matchesCategory;
   });
@@ -42,9 +51,7 @@ export function Catalog() {
                 variant={category === cat ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setCategory(cat)}
-                className={
-                  category === cat ? 'bg-emerald-600 hover:bg-emerald-700' : ''
-                }
+                className={category === cat ? 'bg-emerald-600 hover:bg-emerald-700' : ''}
               >
                 {cat}
               </Button>
@@ -52,27 +59,11 @@ export function Catalog() {
           </div>
         </div>
       </div>
-
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-80 rounded-xl bg-gray-200 animate-pulse"
-            />
-          ))}
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="text-center py-16">
-          <p className="text-gray-500">No se encontraron productos.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {filtered.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
     </div>
   );
 }
